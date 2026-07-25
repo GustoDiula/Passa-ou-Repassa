@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>Passa ou Repassa</title>
+    <style>
+        /* Reset e base */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background: #0b0e14;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            min-height: 100dvh;
+            touch-action: manipulation;
+        }
+
+        .game-container {
+            width: 100%;
+            max-width: 480px;
+            aspect-ratio: 9 / 16;
+            background: #1a1f2b;
+            border-radius: 32px;
+            overflow: hidden;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.8);
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        /* Título */
+        .title {
+            text-align: center;
+            padding: 18px 0 10px;
+            color: #f0e9d0;
+            font-weight: 700;
+            font-size: 1.6rem;
+            letter-spacing: 2px;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+            background: linear-gradient(180deg, #1f2635 0%, transparent 100%);
+            flex-shrink: 0;
+        }
+        .title span {
+            display: inline-block;
+            background: #2d3548;
+            padding: 0 20px;
+            border-radius: 40px;
+            line-height: 1.4;
+        }
+
+        /* Área dos dois lados */
+        .split-area {
+            flex: 1;
+            display: flex;
+            flex-direction: row;
+            margin: 6px 10px 14px 10px;
+            border-radius: 24px;
+            overflow: hidden;
+            gap: 6px;
+            background: #0f131c;
+            box-shadow: inset 0 0 0 1px #2f384b;
+        }
+
+        .side {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: background 0.25s ease, box-shadow 0.25s ease, transform 0.15s ease;
+            background: #1e2533;
+            border-radius: 20px;
+            color: #b9c2d6;
+            font-weight: 600;
+            font-size: 1.8rem;
+            letter-spacing: 1px;
+            position: relative;
+            touch-action: manipulation;
+            will-change: background, box-shadow;
+        }
+
+        .side:active {
+            transform: scale(0.97);
+        }
+
+        .side .emoji {
+            font-size: 4rem;
+            margin-bottom: 8px;
+            filter: grayscale(0.3);
+            transition: filter 0.3s;
+        }
+
+        .side .label {
+            background: rgba(0,0,0,0.3);
+            padding: 6px 18px;
+            border-radius: 30px;
+            font-size: 1.2rem;
+            backdrop-filter: blur(2px);
+        }
+
+        /* Lado esquerdo (Passa) */
+        .side-left {
+            background: #1a2332;
+            background-image: radial-gradient(circle at 30% 40%, rgba(255,215,100,0.05) 0%, transparent 70%);
+        }
+        .side-left .emoji {
+            color: #f7d44a;
+        }
+
+        /* Lado direito (Repassa) */
+        .side-right {
+            background: #1a2332;
+            background-image: radial-gradient(circle at 70% 60%, rgba(100,200,255,0.05) 0%, transparent 70%);
+        }
+        .side-right .emoji {
+            color: #5fc9ff;
+        }
+
+        /* Estado BRILHANTE (ativo) */
+        .side.active {
+            background: #2f3c57 !important;
+            box-shadow: 0 0 30px rgba(255, 215, 100, 0.5), inset 0 0 40px rgba(255, 215, 100, 0.15);
+            transform: scale(1.01);
+            z-index: 2;
+            color: #fff;
+        }
+
+        .side-left.active {
+            background: #3a2f1a !important;
+            box-shadow: 0 0 40px rgba(255, 200, 50, 0.7), inset 0 0 50px rgba(255, 200, 50, 0.2);
+        }
+        .side-left.active .emoji {
+            filter: drop-shadow(0 0 12px #f7d44a);
+        }
+
+        .side-right.active {
+            background: #1a2f3a !important;
+            box-shadow: 0 0 40px rgba(50, 200, 255, 0.7), inset 0 0 50px rgba(50, 200, 255, 0.2);
+        }
+        .side-right.active .emoji {
+            filter: drop-shadow(0 0 12px #5fc9ff);
+        }
+
+        .side.active .label {
+            background: rgba(0,0,0,0.5);
+            color: #fff;
+        }
+
+        /* Rodapé com dica */
+        .footer {
+            text-align: center;
+            padding: 8px 0 16px;
+            color: #6b748b;
+            font-size: 0.85rem;
+            letter-spacing: 0.5px;
+            flex-shrink: 0;
+            background: linear-gradient(0deg, #0f131c 0%, transparent 100%);
+        }
+        .footer i {
+            font-style: normal;
+            display: inline-block;
+            background: #1f2635;
+            padding: 4px 16px;
+            border-radius: 30px;
+            font-weight: 500;
+        }
+
+        /* Ajustes para telas muito pequenas */
+        @media (max-width: 400px) {
+            .title { font-size: 1.3rem; padding: 12px 0 6px; }
+            .side .emoji { font-size: 3rem; }
+            .side .label { font-size: 1rem; padding: 4px 14px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="game-container">
+    <div class="title"><span>⚡ PASS ou REPASSA ⚡</span></div>
+
+    <div class="split-area" id="splitArea">
+        <!-- Lado esquerdo: PASSa -->
+        <div class="side side-left" id="sideLeft" data-team="passa">
+            <div class="emoji">🟡</div>
+            <div class="label">PASSA</div>
+        </div>
+
+        <!-- Lado direito: REPASSA -->
+        <div class="side side-right" id="sideRight" data-team="repassa">
+            <div class="emoji">🔵</div>
+            <div class="label">REPASSA</div>
+        </div>
+    </div>
+
+    <div class="footer">
+        <i>👆 toque em um lado para ativar</i>
+    </div>
+</div>
+
+<script>
+    (function() {
+        const left = document.getElementById('sideLeft');
+        const right = document.getElementById('sideRight');
+
+        // Função para ativar um lado e desativar o outro
+        function activateSide(sideToActivate) {
+            // Remove a classe 'active' de ambos
+            left.classList.remove('active');
+            right.classList.remove('active');
+
+            // Adiciona ao lado escolhido (se não for nulo)
+            if (sideToActivate) {
+                sideToActivate.classList.add('active');
+            }
+        }
+
+        // Eventos de clique / toque
+        function handleTap(event) {
+            // Previne comportamento padrão (seleção, zoom, etc)
+            event.preventDefault();
+
+            const target = event.currentTarget;
+            // Se o lado clicado já estiver ativo, podemos desativar? 
+            // O requisito diz "só pode ser um por vez", então se clicar no ativo, mantém ativo (ou desativa? vou manter ativo)
+            // Mas se clicar no mesmo, não faz nada (ou mantém). Vamos manter ativo.
+            // Se for o mesmo que já está ativo, não faz nada.
+            // Mas se clicar no outro, ativa ele.
+            if (target.classList.contains('active')) {
+                // Já está ativo, não faz nada (ou poderia desativar, mas prefiro manter)
+                return;
+            }
+
+            // Ativa o lado clicado (e desativa o outro)
+            activateSide(target);
+        }
+
+        // Adiciona os eventos
+        left.addEventListener('click', handleTap);
+        left.addEventListener('touchstart', function(e) {
+            // Para evitar duplicidade com o click, mas touchstart é mais rápido
+            // Mas usamos click para compatibilidade. Vamos prevenir duplo.
+        }, { passive: true });
+
+        right.addEventListener('click', handleTap);
+        right.addEventListener('touchstart', function(e) {
+            // passive
+        }, { passive: true });
+
+        // Inicialmente, nenhum ativo (ou podemos ativar um padrão)
+        // Deixamos nenhum ativo para o usuário escolher.
+        // Mas podemos ativar o esquerdo por padrão? Vou deixar nenhum.
+        // O usuário pode querer começar com um ativo. Vou deixar nenhum para seguir a descrição.
+
+        // Mas para dar um feedback visual inicial, podemos ativar o esquerdo.
+        // Vou ativar o esquerdo para não ficar sem nada.
+        activateSide(left);
+
+        // Prevenir context menu em long press (opcional)
+        document.addEventListener('contextmenu', function(e) {
+            if (e.target.closest('.side')) {
+                e.preventDefault();
+            }
+        });
+
+        // Ajuste para garantir que apenas um fique ativo mesmo se clicar rápido
+        // O código já garante.
+
+        console.log('Passa ou Repassa carregado!');
+    })();
+</script>
+
+</body>
+</html>
